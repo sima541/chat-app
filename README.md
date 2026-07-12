@@ -3,6 +3,21 @@
 A real-time chat application built with **React (Vite)** on the frontend and
 **Node.js + Express + Socket.io + SQLite** on the backend.
 
+## Live demo
+
+- **Frontend (Vercel):** https://chat-app-rosy-seven-32.vercel.app
+- **Backend (Render):** https://chat-app-qxqj.onrender.com
+- **Backend health check:** https://chat-app-qxqj.onrender.com/api/health
+
+> ⚠️ The backend is hosted on Render's free tier, which spins down after
+> ~15 minutes of inactivity. If the app looks stuck on "Connecting…" on
+> first load, give it 30–60 seconds to wake up and it will connect
+> automatically — no refresh needed.
+
+To try it: open the frontend link in two separate browser tabs (or two
+devices), join with two different usernames, and send messages back and
+forth to see real-time delivery, typing indicators, and online status.
+
 > **Note on React Native:** the brief prefers React Native, but this
 > submission uses React for web instead so the reviewer can run and test it
 > directly with no emulator/APK build step. Every requirement (REST APIs,
@@ -172,12 +187,30 @@ npm run preview    # serve the production build locally
   string shown in a dismissible banner, and the message input restores
   unsent text if a send fails.
 
-## Notes on APK / React Native
+## Deployment
 
-This submission is the React (web) implementation so it can be reviewed
-without an Android build toolchain. If a React Native/Expo version is
-required for submission, the same `services/api.js`, `services/socket.js`,
-and `hooks/useChat.js` files can be reused almost as-is in an Expo project —
-only the presentational components (`components/*.jsx`) would need to be
-rewritten with `View`/`Text`/`FlatList`/`TextInput` instead of `div`/`span`,
-and `sessionStorage` swapped for `@react-native-async-storage/async-storage`.
+The live demo above is deployed as two separate services:
+
+- **Backend → Render** (Web Service, root directory `backend`, build
+  command `npm install`, start command `node src/server.js`). Environment
+  variables set on Render: `CLIENT_ORIGIN` (the Vercel frontend URL),
+  `DB_PATH`. `PORT` is provided automatically by Render.
+- **Frontend → Vercel** (root directory `frontend`, framework preset Vite,
+  build command `npm run build`, output directory `dist`). Environment
+  variable set on Vercel: `VITE_API_URL` (the Render backend URL).
+
+A `backend/.node-version` file pins the Node runtime to `22.11.0`. This was
+required because `better-sqlite3` ships prebuilt native binaries for common
+Node versions only — without pinning, Render defaulted to a newer Node
+version with no matching prebuild, which forced a from-source compile that
+failed on Render's build image (missing build tools). Pinning to a version
+with an available prebuilt binary fixed the deploy.
+
+If you redeploy this yourself, remember the two services must know about
+each other: `CLIENT_ORIGIN` on the backend must exactly match the live
+frontend URL (for CORS + Socket.io), and `VITE_API_URL` on the frontend
+must exactly match the live backend URL. Since Vite bakes env vars in at
+build time, changing `VITE_API_URL` on Vercel requires a redeploy to take
+effect — updating the dashboard value alone does not update an already-built
+site.
+
